@@ -36,8 +36,8 @@ ota:
   - platform: esphome
 
 wifi:
-  ssid: "ci-ssid"
-  password: "ci-password-123456"
+  ssid: "ci-dummy-ssid"
+  password: "ci-dummy-password-0000"
 
 uart:
   id: twc_uart

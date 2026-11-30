@@ -37,20 +37,20 @@ jobs:
       - name: Write CI secrets
         run: |
           cat > secrets.yaml <<'SECRETS'
-          wifi_ssid: "ci-ssid"
-          wifi_password: "ci-password-123456"
-          wifi_hotspot_password: "ci-hotspot-123456"
-          tesla_director_api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
-          tesla_director_ota_password: "ci-ota-password"
-          web_username: "ci"
-          web_password: "ci-web-password"
+          wifi_ssid: "${{ secrets.WIFI_SSID || 'ci-dummy-ssid' }}"
+          wifi_password: "${{ secrets.WIFI_PASSWORD || 'ci-dummy-password-0000' }}"
+          wifi_hotspot_password: "${{ secrets.WIFI_HOTSPOT_PASSWORD || 'ci-dummy-hotspot-0000' }}"
+          tesla_director_api_key: "${{ secrets.TESLA_DIRECTOR_API_KEY || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}"
+          tesla_director_ota_password: "${{ secrets.TESLA_DIRECTOR_OTA_PASSWORD || 'ci-dummy-ota-0000' }}"
+          web_username: "${{ secrets.WEB_USERNAME || 'ci-dummy' }}"
+          web_password: "${{ secrets.WEB_PASSWORD || 'ci-dummy-web-0000' }}"
           ocpp_csms_url: "wss://ocpp.example.invalid/ocpp/CP001"
           ocpp_charge_point_id: "CP001"
           ocpp_authorization_key: "ci-ocpp-key"
           SECRETS
           # Strip accidental leading indentation from the heredoc above
           sed -i 's/^[[:space:]]*//' secrets.yaml
-          cat secrets.yaml
+          cut -d: -f1 secrets.yaml  # list keys only, never values
 
       - name: Ensure OCPP vendor deps (patch CMake / safety if submodules empty)
         if: matrix.ocpp
