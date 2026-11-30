@@ -36,17 +36,17 @@ jobs:
       - name: Write CI secrets
         run: |
           cat > secrets.yaml <<'EOF'
-          wifi_ssid: "ci-ssid"
-          wifi_password: "ci-password-123456"
-          wifi_hotspot_password: "ci-hotspot-123456"
-          tesla_director_api_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
-          tesla_director_ota_password: "ci-ota-password"
-          web_username: "ci"
-          web_password: "ci-web-password"
+          wifi_ssid: "${{ secrets.WIFI_SSID || 'ci-dummy-ssid' }}"
+          wifi_password: "${{ secrets.WIFI_PASSWORD || 'ci-dummy-password-0000' }}"
+          wifi_hotspot_password: "${{ secrets.WIFI_HOTSPOT_PASSWORD || 'ci-dummy-hotspot-0000' }}"
+          tesla_director_api_key: "${{ secrets.TESLA_DIRECTOR_API_KEY || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}"
+          tesla_director_ota_password: "${{ secrets.TESLA_DIRECTOR_OTA_PASSWORD || 'ci-dummy-ota-0000' }}"
+          web_username: "${{ secrets.WEB_USERNAME || 'ci-dummy' }}"
+          web_password: "${{ secrets.WEB_PASSWORD || 'ci-dummy-web-0000' }}"
           EOF
           # Strip accidental leading indentation from the heredoc above
           sed -i 's/^[[:space:]]*//' secrets.yaml
-          cat secrets.yaml
+          cut -d: -f1 secrets.yaml  # list keys only, never values
 
       # tesla-director.yaml pins external_components to git ref: main for
       # production flashes. CI must compile this PR's own component, or new
