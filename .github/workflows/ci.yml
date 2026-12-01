@@ -39,7 +39,9 @@ jobs:
           wifi_ssid: "${{ secrets.WIFI_SSID || 'ci-dummy-ssid' }}"
           wifi_password: "${{ secrets.WIFI_PASSWORD || 'ci-dummy-password-0000' }}"
           wifi_hotspot_password: "${{ secrets.WIFI_HOTSPOT_PASSWORD || 'ci-dummy-hotspot-0000' }}"
-          tesla_director_api_key: "${{ secrets.TESLA_DIRECTOR_API_KEY || 'dGVzdGtleWZvcmNpb25seWRvbm90dXNlaW5wcm9kdWN0aW9uPT0=' }}"
+          # CI-only dummy key: 32 random bytes, base64-encoded (generated with openssl rand -base64 32).
+          # Never use in production. ESPHome ≥2026.11 rejects all-zero keys.
+          tesla_director_api_key: "${{ secrets.TESLA_DIRECTOR_API_KEY || 'mYkTxbRtAHsRCGKFQoSS6+xq93z6DEMLKR5fpp5PuZc=' }}"
           tesla_director_ota_password: "${{ secrets.TESLA_DIRECTOR_OTA_PASSWORD || 'ci-dummy-ota-0000' }}"
           web_username: "${{ secrets.WEB_USERNAME || 'ci-dummy' }}"
           web_password: "${{ secrets.WEB_PASSWORD || 'ci-dummy-web-0000' }}"
@@ -70,7 +72,15 @@ jobs:
       - name: Remove relation field for ESPHome 2026.7.3
         if: matrix.esphome == '2026.7.3'
         run: |
-          sed -i '/^      relation: via$/d' tesla-director.yaml
+          if ! sed -i '/^      relation: via$/d' tesla-director.yaml; then
+            echo "::error::sed failed to process tesla-director.yaml"
+            exit 1
+          fi
+          # Verify that sed actually removed the relation lines (should be 2 occurrences)
+          if grep -q '^      relation: via$' tesla-director.yaml; then
+            echo "::error::relation lines still present after sed removal - pattern may have drifted"
+            exit 1
+          fi
 
       - name: Build firmware
         uses: esphome/build-action@v8.0.0
