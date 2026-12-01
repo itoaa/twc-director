@@ -39,7 +39,7 @@ jobs:
           wifi_ssid: "${{ secrets.WIFI_SSID || 'ci-dummy-ssid' }}"
           wifi_password: "${{ secrets.WIFI_PASSWORD || 'ci-dummy-password-0000' }}"
           wifi_hotspot_password: "${{ secrets.WIFI_HOTSPOT_PASSWORD || 'ci-dummy-hotspot-0000' }}"
-          tesla_director_api_key: "${{ secrets.TESLA_DIRECTOR_API_KEY || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}"
+          tesla_director_api_key: "${{ secrets.TESLA_DIRECTOR_API_KEY || 'dGVzdGtleWZvcmNpb25seWRvbm90dXNlaW5wcm9kdWN0aW9uPT0=' }}"
           tesla_director_ota_password: "${{ secrets.TESLA_DIRECTOR_OTA_PASSWORD || 'ci-dummy-ota-0000' }}"
           web_username: "${{ secrets.WEB_USERNAME || 'ci-dummy' }}"
           web_password: "${{ secrets.WEB_PASSWORD || 'ci-dummy-web-0000' }}"
@@ -64,6 +64,13 @@ jobs:
               raise SystemExit("external_components git ref block not unique (%d)" % n)
           p.write_text(text.replace(old, new, 1))
           '
+
+      # ESPHome 2026.7.3 does not recognize the "relation" key (added in 2026.11).
+      # For 2026.7.3 builds only, strip "relation: via" lines to maintain compatibility.
+      - name: Remove relation field for ESPHome 2026.7.3
+        if: matrix.esphome == '2026.7.3'
+        run: |
+          sed -i '/^      relation: via$/d' tesla-director.yaml
 
       - name: Build firmware
         uses: esphome/build-action@v8.0.0
