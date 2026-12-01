@@ -43,8 +43,10 @@ esphome:
   devices:
     - id: twc_0_device
       name: ${twc_0_name}
+      relation: via
     - id: twc_1_device
       name: ${twc_1_name}
+      relation: via
   project:
     name: "twc-director.Tesla Wall Connector Director"
     version: "v0.3.0"
