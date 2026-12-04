@@ -8,6 +8,11 @@
 #   ESP32 GPIO18      -> MAX485 DE + RE (tied together)  == twc_director: flow_control_pin
 #   MAX485 VCC = 3.3 V, GND shared with the Wall Connectors, A/B to TWC A/B (120 ohm at bus ends)
 #
+# Status-LED for the JLCPCB d1mini-esp32-rs485 rev 0.3 carrier are NOT in this file
+# (veroboard prototype has no LEDs). Use tesla-director-d1mini-rev03.yaml, which
+# includes packages/d1mini-esp32-rs485-leds.yaml. Internal id: keys below are
+# harmless (they do not change HA entity names) and are required by that package.
+#
 # Do NOT use GPIO1 / GPIO3 for RS-485: they are UART0 (USB serial / boot log) and the
 # USB-UART chip drives them, which corrupts frames (checksum errors).
 #
@@ -43,8 +48,10 @@ esphome:
   devices:
     - id: twc_0_device
       name: ${twc_0_name}
+      relation: via
     - id: twc_1_device
       name: ${twc_1_name}
+      relation: via
   project:
     name: "twc-director.Tesla Wall Connector Director"
     version: "v0.3.0"
@@ -179,20 +186,24 @@ twc_director:
     name: "system master mode"
     restore_mode: ALWAYS_ON   # default; RESTORE_DEFAULT_ON = kom ihåg senaste läget
   charging_count:
+    id: twc_charging_count
     name: "system charging count"
   link_ok:
+    id: twc_link_ok
     name: "system link ok"
   evse:
     - name: ${twc_0_name}
       address: ${twc_0_address}
       device_id: twc_0_device
       twc_online:
+        id: twc_0_online
         name: "state online"
       charge_status:
         name: "state charge"
       charge_status_text:
         name: "state charge text"
       charging:
+        id: twc_0_charging
         name: "state charging"
       power:
         name: "meter power"
@@ -213,6 +224,7 @@ twc_director:
       meter_energy_session:
         name: "meter energy session"
       vehicle_connected:
+        id: twc_0_vehicle_connected
         name: "state car connected"
       vehicle_vin:
         name: "state VIN"
@@ -260,12 +272,14 @@ twc_director:
       device_id: twc_1_device
       # same keys as twc_0, med twc_1_* id:n
       twc_online:
+        id: twc_1_online
         name: "state online"
       charge_status:
         name: "state charge"
       charge_status_text:
         name: "state charge text"
       charging:
+        id: twc_1_charging
         name: "state charging"
       power:
         name: "meter power"
@@ -286,6 +300,7 @@ twc_director:
       meter_energy_session:
         name: "meter energy session"
       vehicle_connected:
+        id: twc_1_vehicle_connected
         name: "state car connected"
       vehicle_vin:
         name: "state VIN"

@@ -1,0 +1,20 @@
+# tesla-director-d1mini-rev03.yaml
+#
+# ESPHome config for the JLCPCB d1mini-esp32-rs485 rev 0.3 carrier
+# (tag rev-0.3 / commit 7dcea7d678). Includes tesla-director.yaml plus
+# packages/d1mini-esp32-rs485-leds.yaml.
+#
+# Do NOT flash this config to the garage veroboard prototype (no LEDs).
+# Use tesla-director.yaml (without this package) until the JLC board is installed.
+#
+# Pin defaults match rev 0.3 (D3/D4/D5 = GPIO25/26/27, active high). Override
+# the three substitutions below if needed.
+
+substitutions:
+  led_red_pin: GPIO25
+  led_green_pin: GPIO26
+  led_yellow_pin: GPIO27
+
+packages:
+  director: !include tesla-director.yaml
+  status_leds: !include packages/d1mini-esp32-rs485-leds.yaml
